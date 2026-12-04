@@ -1,0 +1,52 @@
+name: Build p2ptun Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+    inputs:
+      p2ptun_ref:
+        description: "Hana-ame/p2ptun git tag or branch"
+        required: false
+        default: "main"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout p2ptun-android
+        uses: actions/checkout@v4
+
+      - name: Setup Go 1.26
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Clone & cross-compile Hana-ame/p2ptun
+        env:
+          P2PTUN_REF: ${{ github.event.inputs.p2ptun_ref || 'main' }}
+        run: |
+          git clone --depth=1 --branch "$P2PTUN_REF" https://github.com/Hana-ame/p2ptun.git /tmp/p2ptun ||           git clone --depth=1 https://github.com/Hana-ame/p2ptun.git /tmp/p2ptun
+          chmod +x scripts/build-p2ptun-core.sh
+          ./scripts/build-p2ptun-core.sh /tmp/p2ptun
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2ptun-android-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
