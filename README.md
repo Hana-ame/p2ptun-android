@@ -1,6 +1,19 @@
 # p2ptun-android
 
+[![Build APK](https://github.com/Hana-ame/p2ptun-android/actions/workflows/build-apk.yml/badge.svg)](https://github.com/Hana-ame/p2ptun-android/actions/workflows/build-apk.yml)
+[![Release](https://img.shields.io/github/v/release/Hana-ame/p2ptun-android?label=release)](https://github.com/Hana-ame/p2ptun-android/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Hana-ame/p2ptun-android/total?label=downloads)](https://github.com/Hana-ame/p2ptun-android/releases)
+
 专为 [`Hana-ame/p2ptun`](https://github.com/Hana-ame/p2ptun) 打造的原生 **Android (Kotlin + Jetpack Compose)** 图形化隧道管理器，采用「不修改上游内核 + 前台服务托管子进程」方案（方案 A）。
+
+## 下载安装
+
+最新版本见 [**Releases**](https://github.com/Hana-ame/p2ptun-android/releases/latest)，直接下载 `p2ptun-android-<版本>-debug.apk` 安装即可。
+
+- 最低系统：**Android 8.0**（API 26）
+- 架构：`arm64-v8a`、`armeabi-v7a`、`x86_64`
+- Debug 签名，需在系统设置里允许「未知来源」安装
+
 
 ## 特性
 
@@ -14,6 +27,7 @@
 1. 在 GitHub 新建仓库并将本目录全部文件推送上去。
 2. 打开仓库的 **Actions** → 选择 **Build p2ptun Android APK** → 点击 **Run workflow**。
 3. 构建完成后，在 Artifact 中下载 `p2ptun-android-debug-apk` 并安装到手机即可。
+4. 发布正式版本：把 `versionCode` / `versionName` 递增后推送，再打 `v*` tag；tag 会触发同一套构建，把该 tag 的 APK 挂到 GitHub Release 上。
 
 ## 方式二：本地构建
 
