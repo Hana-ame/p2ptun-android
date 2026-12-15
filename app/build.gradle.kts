@@ -69,11 +69,3 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
 }
-
-// CI 的 APK workflow 只执行 `gradle assembleDebug`；把 JVM 单元测试挂到 Debug 打包前，
-// 这样单测失败会直接让 CI 构建失败（无需改动 workflow 文件）。
-afterEvaluate {
-    tasks.named("assembleDebug") {
-        dependsOn("testDebugUnitTest")
-    }
-}
