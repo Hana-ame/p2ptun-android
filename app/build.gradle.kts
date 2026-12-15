@@ -66,4 +66,14 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    testImplementation("junit:junit:4.13.2")
+}
+
+// CI 的 APK workflow 只执行 `gradle assembleDebug`；把 JVM 单元测试挂到 Debug 打包前，
+// 这样单测失败会直接让 CI 构建失败（无需改动 workflow 文件）。
+afterEvaluate {
+    tasks.named("assembleDebug") {
+        dependsOn("testDebugUnitTest")
+    }
 }

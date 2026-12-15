@@ -62,9 +62,11 @@ object PortNormalizer {
         if (trimmed.isEmpty()) return "127.0.0.1:$fallbackPort"
         if (trimmed.all { it.isDigit() }) {
             val p = trimmed.toIntOrNull()
-            if (p != null && p in 0..65535) {
+            if (p != null && p in 1..65535) {
                 return "127.0.0.1:$p"
             }
+            // 0 或超出范围：不要原样丢给 p2ptun，回退到默认端口
+            return "127.0.0.1:$fallbackPort"
         }
         return trimmed
     }

@@ -1,7 +1,6 @@
 package com.p2ptun.android.core
 
 import android.content.Context
-import com.p2ptun.android.model.PortNormalizer
 import com.p2ptun.android.model.StatusSnapshot
 import com.p2ptun.android.model.TunnelConfig
 import com.p2ptun.android.model.TunnelMode
@@ -93,7 +92,7 @@ class TunnelProcessManager(private val context: Context) {
         }
 
         val statusPort = allocateStatusPort()
-        val cmd = buildCommand(bin.absolutePath, config, mode, statusPort)
+        val cmd = TunnelCommand.build(bin.absolutePath, config, mode, statusPort)
 
         return runCatching {
             val pb = ProcessBuilder(cmd).apply {
@@ -103,7 +102,7 @@ class TunnelProcessManager(private val context: Context) {
                 environment()["TMPDIR"] = context.cacheDir.absolutePath
             }
             val proc = pb.start()
-            appendLog("[${config.id}] 启动 ${mode.label}: ${cmd.drop(1).joinToString(" ")}")
+            appendLog("[${config.id}] 启动 ${mode.label}: ${TunnelCommand.redact(cmd).drop(1).joinToString(" ")}")
 
             val readerJob = scope.launch {
                 runCatching {
@@ -227,50 +226,6 @@ class TunnelProcessManager(private val context: Context) {
             return 18300
         }
         return p
-    }
-
-    private fun buildCommand(
-        binPath: String,
-        cfg: TunnelConfig,
-        mode: TunnelMode,
-        statusPort: Int
-    ): List<String> {
-        val normalizedPort = PortNormalizer.normalize(
-            cfg.port,
-            fallbackPort = if (mode == TunnelMode.EXPOSE) 22 else 2222
-        )
-        return buildList {
-            add(binPath)
-            add(mode.cliCommand)
-            add("-id"); add(cfg.id.trim())
-            add("-secret"); add(cfg.secret.trim())
-            if (mode == TunnelMode.EXPOSE) {
-                add("-target"); add(normalizedPort)
-            } else {
-                add("-listen"); add(normalizedPort)
-            }
-            val proto = cfg.proto.trim().ifEmpty { "hy2" }
-            add("-proto"); add(proto)
-            if (proto == "hy2") {
-                add("-bandwidth"); add(cfg.bandwidthMbps.coerceIn(1, 2000).toString())
-            }
-            if (cfg.keepalive.isNotBlank()) {
-                add("-keepalive"); add(cfg.keepalive.trim())
-            }
-            if (cfg.turn.isNotBlank()) {
-                add("-turn"); add(cfg.turn.trim())
-            }
-            if (cfg.broker.isNotBlank()) {
-                add("-broker"); add(cfg.broker.trim())
-            }
-            if (cfg.stun.isNotBlank()) {
-                add("-stun"); add(cfg.stun.trim())
-            }
-            if (mode == TunnelMode.CONNECT && cfg.onDemand) {
-                add("-on-demand")
-            }
-            add("-status-addr"); add("127.0.0.1:$statusPort")
-        }
     }
 
     private fun ensurePollerStarted() {
